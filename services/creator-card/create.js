@@ -17,7 +17,7 @@ const createSpec = `root {
     currency string(NGN|USD|GBP|GHS)
     rates[] {
       name string<trim|minLength:3|maxLength:100>
-      description? string<trim|maxLength:250>
+      description string<trim|maxLength:250>
       amount number<min:1>
     }
   }
@@ -29,7 +29,7 @@ const createSpec = `root {
 const parsedCreateSpec = validator.parse(createSpec);
 
 function isValidSlugFormat(slug) {
-  const allowed = 'abcdefghijklmnopqrstuvwxyz0123456789-_';
+  const allowed = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_';
   for (let i = 0; i < slug.length; i++) {
     if (!allowed.includes(slug[i])) {
       return false;
@@ -58,8 +58,7 @@ async function autoGenerateSlug(title) {
   if (slug.length < 5) {
     slug = `${slug}-${generateRandomSuffix()}`;
   }
-  const existing = await CreatorCard.findOne({ slug });
-  if (existing) {
+  while (await CreatorCard.findOne({ slug })) {
     slug = `${slug}-${generateRandomSuffix()}`;
   }
   return slug;
@@ -87,11 +86,19 @@ async function createCreatorCard(serviceData) {
     if (!data.service_rates.rates || data.service_rates.rates.length === 0) {
       throwAppError(CreatorCardMessages.SERVICE_RATES_EMPTY, ERROR_CODE.INVLDDATA);
     }
+    for (let i = 0; i < data.service_rates.rates.length; i++) {
+      if (!Number.isInteger(data.service_rates.rates[i].amount)) {
+        throwAppError(CreatorCardMessages.POSITIVE_INTEGER, ERROR_CODE.INVLDDATA);
+      }
+    }
   }
 
   if (data.access_type === 'private') {
     if (!data.access_code) {
       throwAppError(CreatorCardMessages.ACCESS_CODE_REQUIRED, ERROR_CODE.AC01);
+    }
+    if (!/^[a-zA-Z0-9]{6}$/.test(data.access_code)) {
+      throwAppError(CreatorCardMessages.ACCESS_CODE_INVALID_FORMAT, ERROR_CODE.INVLDDATA);
     }
   }
 

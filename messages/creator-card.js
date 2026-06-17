@@ -15,6 +15,7 @@ const CreatorCardMessages = {
   URL_TOO_LONG: 'URL must not exceed 200 characters',
   POSITIVE_INTEGER: 'Amount must be a positive integer',
   SERVICE_RATES_EMPTY: 'service_rates.rates must be a non-empty array',
+  ACCESS_CODE_INVALID_FORMAT: 'access_code must be exactly 6 alphanumeric characters',
 };
 
 module.exports = CreatorCardMessages;
